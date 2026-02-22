@@ -6,8 +6,7 @@ import sys
 
 #    Settings and Constants 
 
-# List of common and easily guessable passwords
-# (In a real-world scenario, this list should be checked against a much larger database)
+
 COMMON_PASSWORDS = {
     "123456", "123456789", "12345678", "password", "qwerty", "111111", "123123",
     "admin", "password123", "1234", "london", "football", "master", "dragon",
@@ -31,17 +30,17 @@ def has_keyboard_sequence(password):
     sequences = [
         "01234567890", 
         "abcdefghijklmnopqrstuvwxyz", 
-        "qwertyuiop", # Standard QWERTY row
+        "qwertyuiop", 
         "asdfghjkl", 
         "zxcvbnm"
     ]
     p_lower = password.lower()
     
     for seq in sequences:
-        # Scan for sequences longer than 3 characters (e.g., abc, 123)
+        
         for i in range(len(seq) - 2):
             chunk = seq[i:i+3]
-            # Check both forward (abc) and reverse (cba)
+            
             if chunk in p_lower or chunk[::-1] in p_lower:
                 return True
     return False
@@ -54,7 +53,7 @@ def calculate_strength(password):
     score = 0
     length = len(password)
 
-    # 1. Length Score
+    
     if length < 8:
         feedback.append("❌ Your password is too short. Use at least 8 (ideally 12+) characters.")
         score += 10
@@ -62,11 +61,11 @@ def calculate_strength(password):
         feedback.append(" Length is okay, but 12 characters or more is safer.")
         score += 30
     elif length < 16:
-        score += 50 # Good length
+        score += 50 
     else:
-        score += 65 # Excellent length
+        score += 65 
 
-    # 2. Character Variety Score
+    
     lower, upper, digit, symbol = analyze_char_types(password)
     variety_count = sum([lower, upper, digit, symbol])
     
@@ -77,7 +76,6 @@ def calculate_strength(password):
 
     score += (variety_count * 10)
 
-    # 3. Penalties and Warnings
     if password.lower() in COMMON_PASSWORDS:
         feedback.append(" This is a very common password! Please choose something more unique.")
         score -= 40
@@ -90,17 +88,16 @@ def calculate_strength(password):
         feedback.append(" Sequences like '123' or 'abc' are easy to guess.")
         score -= 15
 
-    # Clamp the score between 0 and 100
+    
     score = max(0, min(100, score))
 
-    # 4. Determine Strength Level
+  
     if score < 30: level = "Very Weak "
     elif score < 50: level = "Weak "
     elif score < 70: level = "Medium "
     elif score < 90: level = "Strong "
     else: level = "Very Strong "
 
-    # If score is high and feedback list is empty, give a positive message
     if score > 85 and not feedback:
         feedback.append(" Looks great! Store this password in a password manager.")
 
@@ -109,11 +106,11 @@ def calculate_strength(password):
 def generate_strong_password(length=16):
     """Generates a secure, random password."""
     if length < 12:
-        length = 12 # Minimum limit for security
+        length = 12 
         
     alphabet = string.ascii_letters + string.digits + string.punctuation
     
-    # Ensure at least one of each type exists
+    
     required_chars = [
         secrets.choice(string.ascii_lowercase),
         secrets.choice(string.ascii_uppercase),
@@ -121,19 +118,18 @@ def generate_strong_password(length=16):
         secrets.choice(string.punctuation)
     ]
     
-    # Fill the rest randomly
+   
     remaining_length = length - len(required_chars)
     rest_chars = [secrets.choice(alphabet) for _ in range(remaining_length)]
     
     password_list = required_chars + rest_chars
     
-    # Shuffle characters to avoid predictable patterns
+    
     secrets.SystemRandom().shuffle(password_list)
     
     return "".join(password_list)
 
 def main():
-    # CLI interface definitions
     parser = argparse.ArgumentParser(description=" Password Strength Analyzer & Generator")
     parser.add_argument("-p", "--password", help="Password to check (enclose in quotes).")
     parser.add_argument("--suggest", action="store_true", help="Generate a strong password suggestion.")
@@ -145,17 +141,17 @@ def main():
     print("       PASSWORD SECURITY ASSISTANT")
     print("="*40 + "\n")
 
-    # Scenario 1: Request Password Suggestion
+
     if args.suggest:
         print(f"A strong {args.length}-character password has been generated for you:")
         print(f"\n   >>  {generate_strong_password(args.length)}  <<\n")
         print("Note: Save this password in a secure place (e.g., Password Manager).")
         return
 
-    # Scenario 2: Password Analysis
+    
     password = args.password
     if not password:
-        # If not provided as a parameter, ask the user
+        
         try:
             password = input("Enter password to analyze: ").strip()
         except KeyboardInterrupt:
@@ -168,7 +164,7 @@ def main():
 
     score, level, feedback = calculate_strength(password)
 
-    # Print Results
+    
     print(f"\n Analysis Result:")
     print(f"------------------")
     print(f"Strength Level : {level}")
